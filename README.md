@@ -14,6 +14,8 @@ https://music.yuri.biz.id/share/user/CHANNEL_ID
 
 The production base URL is configurable at build/deploy time. Change the GitHub Actions repository variable `SHARE_BASE_URL` to your own origin and share path, for example `https://music.yuri.biz.id/share`. For a local preview, edit `config.js`.
 
+YuriMusic builds accept the same value with `./gradlew assembleRelease -PshareBaseUrl=https://music.yuri.biz.id/share`; tracks shared from the player use `/track/VIDEO_ID` and never put the title in the URL.
+
 ## Deploy with GitHub Pages
 
 1. Push this repository to `myzert/Yurisher`.
