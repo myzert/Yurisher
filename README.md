@@ -1,8 +1,8 @@
 # Yurisher
 
-Static share pages for YuriMusic. Share URLs contain only a content type and its YouTube Music ID; the page fetches public preview metadata in the visitor's browser. No API key or application server is required.
+Yurisher adalah Cloudflare Worker yang menyajikan halaman share YuriMusic dari static assets Worker. Tidak menggunakan GitHub Pages, server aplikasi, database, atau penyimpanan metadata. Link share hanya menyimpan jenis konten dan ID YouTube Music.
 
-## URL format
+## Format URL
 
 ```text
 https://music.yuri.biz.id/share/track/VIDEO_ID
@@ -12,36 +12,43 @@ https://music.yuri.biz.id/share/artist/CHANNEL_ID
 https://music.yuri.biz.id/share/user/CHANNEL_ID
 ```
 
-The production base URL is configurable at build/deploy time. Change the GitHub Actions repository variable `SHARE_BASE_URL` to your own origin and share path, for example `https://music.yuri.biz.id/share`. For a local preview, edit `config.js`.
+Halaman mengambil judul, nama kreator, dan artwork melalui YouTube oEmbed di browser. Jika metadata tidak tersedia, ID dan pilihan layanan tetap tampil. YouTube Music dibuka langsung; Spotify dan Deezer mencari judul dari metadata yang ditemukan.
 
-YuriMusic builds accept the same value with `./gradlew assembleRelease -PshareBaseUrl=https://music.yuri.biz.id/share`; tracks shared from the player use `/track/VIDEO_ID` and never put the title in the URL.
+## Deploy langsung dari repo
 
-## Deploy with GitHub Pages
+### Dengan GitHub Actions
 
-1. Push this repository to `myzert/Yurisher`.
-2. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the source.
-3. Set the repository variable `SHARE_BASE_URL` to the public share URL.
-4. Run the **Deploy static share page** workflow, or push to `main`.
-5. Configure your public hostname for the Cloudflare Worker as described below.
+1. Buat Cloudflare API token dengan izin deploy Workers dan catat Account ID.
+2. Di GitHub repo, tambahkan Actions secrets `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`.
+3. Push ke `main` atau jalankan workflow **Deploy Yurisher Worker**. Saat menjalankan manual, masukkan `share_base_url`; untuk deploy otomatis, isi GitHub Actions variable `SHARE_BASE_URL`.
+5. Di Cloudflare, tambahkan custom domain Worker `music.yuri.biz.id` (atau hostname pilihanmu). URL domain harus sesuai dengan `SHARE_BASE_URL`.
 
-GitHub Pages serves static files. For clean `/share/type/id` routes on a custom domain, route that hostname through the included Cloudflare Worker (`worker/worker.js`) and set `PAGES_ORIGIN` to the GitHub Pages origin, such as `https://myzert.github.io/Yurisher`. The Worker rewrites share paths to the static page; it stores no content and requires no database. This repository is the source for both the static page and Worker deployment.
+Setelah custom domain Worker aktif, halaman dan rute `/share/{jenis}/{id}` dilayani langsung oleh Worker. Rute khusus diatur di `worker/worker.js` dan aset web berada di `public/`.
 
-Deploy the Worker with Wrangler:
+### Deploy lokal dengan Wrangler
 
 ```sh
 npx wrangler deploy --config worker/wrangler.toml
-npx wrangler secret put PAGES_ORIGIN --config worker/wrangler.toml
-# Enter your GitHub Pages origin when prompted.
 ```
 
-Configure the Worker route or custom domain for `music.yuri.biz.id/*`. `SHARE_BASE_URL` should match the public base URL including `/share`. For the GitHub Pages project URL, `PAGES_ORIGIN` includes the repository path, for example `https://myzert.github.io/Yurisher`.
+Login terlebih dahulu dengan `npx wrangler login`, atau set `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID` di environment.
 
-## Preview
+## Mengganti URL saat build
 
-Open `index.html` in a browser through a local web server. Example links can be generated using the URL format above. The share page uses YouTube's public oEmbed endpoint to obtain a title, creator, and artwork. If metadata is unavailable, it still displays the content ID and provider actions.
+Masukkan `SHARE_BASE_URL` saat menjalankan workflow deploy manual, atau isi repository variable `SHARE_BASE_URL` untuk deploy otomatis. Dengan Wrangler, nilai itu bisa diberikan saat deploy:
 
-Provider actions open YouTube Music directly or search Spotify/Deezer using the fetched title. The **Buka di YuriMusic** action uses the YouTube Music URL that the Android app already accepts through its `ACTION_VIEW` filter (application ID `com.yurimusic`). Android App Links on your share domain require a verified domain and an `assetlinks.json` file matching the signing certificate, plus a matching `autoVerify` intent filter in the Android app.
+```sh
+npx wrangler deploy --config worker/wrangler.toml --var "SHARE_BASE_URL:https://music.yuri.biz.id/share"
+```
 
-## Search playlists in YuriMusic
+Untuk Android, gunakan nilai yang sama:
 
-The app already exposes a **Playlists** search filter and parses public YouTube Music playlist/album results. This static share site does not publish playlists or create a global catalog; public playlist discovery comes from YouTube Music search. A custom YuriMusic-wide catalog would need a shared data service.
+```sh
+./gradlew assembleRelease -PshareBaseUrl=https://music.yuri.biz.id/share
+```
+
+URL share dari tombol lagu hanya menyertakan ID track, tanpa nama lagu.
+
+## Pencarian playlist YuriMusic
+
+Aplikasi YuriMusic menyediakan filter **Playlists** dan mencari playlist/album publik melalui YouTube Music. Yurisher menampilkan link playlist dari ID; Worker ini tidak menerbitkan playlist lokal menjadi katalog global. Itu memerlukan layanan data bersama.

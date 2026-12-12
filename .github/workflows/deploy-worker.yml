@@ -1,0 +1,26 @@
+name: Deploy Yurisher Worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      share_base_url:
+        description: Public share base URL, for example https://music.yuri.biz.id/share
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config worker/wrangler.toml --var "SHARE_BASE_URL:${{ inputs.share_base_url || vars.SHARE_BASE_URL || 'https://music.yuri.biz.id/share' }}"
