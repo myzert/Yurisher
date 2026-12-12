@@ -22,19 +22,19 @@ YuriMusic builds accept the same value with `./gradlew assembleRelease -PshareBa
 2. In GitHub, open **Settings → Pages** and select **GitHub Actions** as the source.
 3. Set the repository variable `SHARE_BASE_URL` to the public share URL.
 4. Run the **Deploy static share page** workflow, or push to `main`.
-5. Add the custom domain in Pages and configure its DNS as GitHub Pages instructs.
+5. Configure your public hostname for the Cloudflare Worker as described below.
 
 GitHub Pages serves static files. For clean `/share/type/id` routes on a custom domain, route that hostname through the included Cloudflare Worker (`worker/worker.js`) and set `PAGES_ORIGIN` to the GitHub Pages origin, such as `https://myzert.github.io/Yurisher`. The Worker rewrites share paths to the static page; it stores no content and requires no database. This repository is the source for both the static page and Worker deployment.
 
 Deploy the Worker with Wrangler:
 
 ```sh
-npx wrangler deploy
-npx wrangler secret put PAGES_ORIGIN
+npx wrangler deploy --config worker/wrangler.toml
+npx wrangler secret put PAGES_ORIGIN --config worker/wrangler.toml
 # Enter your GitHub Pages origin when prompted.
 ```
 
-Configure the Worker route for `music.yuri.biz.id/*`. `SHARE_BASE_URL` should match the public base URL including `/share`.
+Configure the Worker route or custom domain for `music.yuri.biz.id/*`. `SHARE_BASE_URL` should match the public base URL including `/share`. For the GitHub Pages project URL, `PAGES_ORIGIN` includes the repository path, for example `https://myzert.github.io/Yurisher`.
 
 ## Preview
 
