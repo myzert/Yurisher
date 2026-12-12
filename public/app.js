@@ -15,7 +15,7 @@
   const ytUrl = safeType === 'track'
     ? `https://music.youtube.com/watch?v=${encodeURIComponent(id)}`
     : safeType === 'playlist' || safeType === 'album'
-      ? `https://music.youtube.com/playlist?list=${encodeURIComponent(id)}`
+      ? `https://music.youtube.com/playlist?list=${encodeURIComponent(id.startsWith('VL') ? id.slice(2) : id)}`
       : `https://music.youtube.com/channel/${encodeURIComponent(id)}`;
 
   document.title = `${titleFallback} · YuriMusic`;
@@ -23,9 +23,10 @@
   title.textContent = titleFallback;
   document.querySelector('#content-id').textContent = id ? `ID: ${id}` : 'Tautan ini belum memiliki ID konten.';
   setLink('#provider-ytm', ytUrl);
-  // YuriMusic already accepts YouTube / YouTube Music ACTION_VIEW links.
-  // Android routes this URL into YuriMusic when installed and otherwise opens the web page.
-  setLink('#play-yuri', ytUrl);
+  const playYuriUrl = /Android/i.test(navigator.userAgent)
+    ? `intent://${ytUrl.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.yurimusic;S.browser_fallback_url=${encodeURIComponent(ytUrl)};end`
+    : ytUrl;
+  setLink('#play-yuri', playYuriUrl);
   if (!id || !/^[\w-]{2,160}$/.test(id)) {
     subtitle.textContent = 'Tautan konten tidak valid. Periksa kembali ID yang dibagikan.';
     document.querySelectorAll('.provider, #play-yuri').forEach(el => { el.setAttribute('aria-disabled','true'); el.addEventListener('click',e=>e.preventDefault()); });
@@ -38,21 +39,36 @@
     setLink('#provider-deezer', `https://www.deezer.com/search/${term}`);
   };
   searchLinks(id);
-  const metadataUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(ytUrl)}&format=json`;
+  const metadataUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(ytUrl.replace('music.youtube.com', 'www.youtube.com'))}&format=json`;
   fetch(metadataUrl).then(r => { if (!r.ok) throw new Error('metadata unavailable'); return r.json(); }).then(meta => {
-    title.textContent = meta.title || titleFallback;
-    subtitle.textContent = meta.author_name || typeLabels[safeType];
-    document.title = `${meta.title || titleFallback} · YuriMusic`;
-    searchLinks(meta.title || id);
+    const ogTitle = document.querySelector('meta[name="yuri:title"]')?.content;
+    const ogImage = document.querySelector('meta[name="yuri:image"]')?.content;
+    const displayTitle = ogTitle || meta.title || titleFallback;
+    title.textContent = displayTitle;
+    subtitle.textContent = document.querySelector('meta[name="author"]')?.content || meta.author_name || typeLabels[safeType];
+    document.title = `${displayTitle} · YuriMusic`;
+    searchLinks(displayTitle);
     document.querySelector('#spotify-hint').textContent = 'Cari judul di Spotify';
     document.querySelector('#deezer-hint').textContent = 'Cari judul di Deezer';
-    if (meta.thumbnail_url) {
+    const thumbnail = ogImage || meta.thumbnail_url;
+    if (thumbnail) {
       const cover = document.querySelector('#cover');
-      cover.src = meta.thumbnail_url;
+      cover.src = thumbnail;
       cover.hidden = false;
       document.querySelector('#cover-placeholder').hidden = true;
     }
-  }).catch(() => { subtitle.textContent = 'Pilih layanan musik untuk membuka konten ini.'; });
+  }).catch(() => {
+    const ogTitle = document.querySelector('meta[name="yuri:title"]')?.content;
+    const ogImage = document.querySelector('meta[name="yuri:image"]')?.content;
+    if (ogTitle) title.textContent = ogTitle;
+    subtitle.textContent = document.querySelector('meta[name="author"]')?.content || 'Pilih layanan musik untuk membuka konten ini.';
+    if (ogImage) {
+      const cover = document.querySelector('#cover');
+      cover.src = ogImage;
+      cover.hidden = false;
+      document.querySelector('#cover-placeholder').hidden = true;
+    }
+  });
 
   document.querySelector('#copy-link').addEventListener('click', async () => {
     const shareUrl = `${configBase}/${encodeURIComponent(safeType)}/${encodeURIComponent(id)}`;
