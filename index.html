@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Buka dan bagikan musik lewat YuriMusic.">
+  <title>Yurisher · YuriMusic</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231ed760'/%3E%3Cpath d='M25 16v28a8 8 0 1 1-5-7V20l27-5v25a8 8 0 1 1-5-7V15z' fill='%230b0b0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/config.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="YuriMusic home"><span class="brand-mark">♫</span><span>Yuri<span class="brand-light">Music</span></span></a>
+      <span class="eyebrow">MUSIC SHARING</span>
+    </header>
+
+    <section class="content" aria-live="polite">
+      <div class="cover-wrap">
+        <img id="cover" class="cover" alt="Cover artwork" hidden>
+        <div id="cover-placeholder" class="cover placeholder">♫</div>
+        <span class="cover-glow"></span>
+      </div>
+      <div class="copy">
+        <p id="content-type" class="eyebrow accent">YURIMUSIC SHARE</p>
+        <h1 id="title">Lagu dibagikan lewat YuriMusic</h1>
+        <p id="subtitle" class="subtitle">Memuat detail konten…</p>
+        <p id="content-id" class="content-id"></p>
+      </div>
+
+      <a id="play-yuri" class="primary-button" href="#"><span class="play-icon">▶</span><span>Buka di YuriMusic</span><span class="button-arrow">↗</span></a>
+      <div class="provider-heading"><span>DENGARKAN DI</span><span class="divider"></span></div>
+      <nav class="providers" aria-label="Pilih layanan musik">
+        <a id="provider-ytm" class="provider ytm" href="#" target="_blank" rel="noopener"><span class="provider-icon">▶</span><span><b>YouTube Music</b><small>Buka konten langsung</small></span><span class="external">↗</span></a>
+        <a id="provider-spotify" class="provider spotify" href="#" target="_blank" rel="noopener"><span class="provider-icon">◉</span><span><b>Spotify</b><small id="spotify-hint">Cari berdasarkan judul</small></span><span class="external">↗</span></a>
+        <a id="provider-deezer" class="provider deezer" href="#" target="_blank" rel="noopener"><span class="provider-icon">≋</span><span><b>Deezer</b><small id="deezer-hint">Cari berdasarkan judul</small></span><span class="external">↗</span></a>
+      </nav>
+      <button id="copy-link" class="copy-link" type="button">⧉ <span>Salin tautan</span></button>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <footer><span>♫</span> Dibagikan dengan <b>YuriMusic</b></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+name = "yurisher-router"
+main = "worker.js"
+compatibility_date = "2026-12-12"
+
+# Add a custom domain or route in the Cloudflare dashboard for your share hostname.
+# Keep PAGES_ORIGIN in Worker secrets, e.g. https://myzert.github.io/Yurisher.
